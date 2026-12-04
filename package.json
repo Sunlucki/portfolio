@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/cv/prerender.mjs",
+    "build": "tsc -b && vite build && node scripts/cv/prerender.mjs && node scripts/seo/prerender.mjs",
     "lint": "oxlint",
     "test": "node --test scripts/pace.test.ts",
     "preview": "vite preview",
