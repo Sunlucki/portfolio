@@ -4,6 +4,7 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { KeepSize } from './KeepSize';
+import { Steady, useSteady } from './Steady';
 
 /**
  * Volumetric scene for the contact section: an iPhone lying on a wet floor, its screen throwing a column of
@@ -80,10 +81,11 @@ export default function PhoneScene({ active, onReady }: { active: boolean; onRea
     setWarm(true);
     onReady();
   }, [onReady]);
+  const steady = useSteady(1.5);
   return (
     <Canvas
       frameloop={!warm ? 'never' : active ? 'always' : 'demand'}
-      dpr={[1, 1.5]}
+      dpr={steady.dpr}
       camera={{ position: [0, 3.6, 7.2], fov: CAMERA_FOV }}
       gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
       style={{ touchAction: 'pan-y' }}
@@ -109,6 +111,7 @@ export default function PhoneScene({ active, onReady }: { active: boolean; onRea
       <CameraRig />
       <Ready onReady={warmed} />
       <KeepSize />
+      <Steady pace={steady.pace} on={active} />
 
       <EffectComposer multisampling={4}>
         <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.9} luminanceSmoothing={0.1} levels={6} radius={0.7} />

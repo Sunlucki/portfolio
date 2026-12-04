@@ -11,6 +11,7 @@ import { coverCrop } from '../components/coverCrop';
 import { PORTRAIT, handoff, handoffLength } from './aboutStage';
 import { landMask } from './earth';
 import { KeepSize } from './KeepSize';
+import { Steady, useSteady } from './Steady';
 
 /**
  * The manifesto after the hero: one cloud of particles that takes a shape for every phrase (a galaxy, the
@@ -2330,7 +2331,7 @@ function Warmup({ onWarm }: { onWarm: () => void }) {
   return null;
 }
 
-function Scene({ bridge, onWarm }: { bridge: RefObject<ManifestoBridge | null>; onWarm: () => void }) {
+function Scene({ bridge, onWarm, pace }: { bridge: RefObject<ManifestoBridge | null>; onWarm: () => void; pace: (ms: number) => void }) {
   const dpr = useThree((state) => state.viewport.dpr);
   const [cloudIn, setCloudIn] = useState(false);
   const [wordsIn, setWordsIn] = useState(false);
@@ -2405,6 +2406,7 @@ function Scene({ bridge, onWarm }: { bridge: RefObject<ManifestoBridge | null>; 
       {cloudIn && wordsIn && <Warmup onWarm={onWarm} />}
       <Rig uniforms={uniforms} show={show} bridge={bridge} lens={lens} morph={morph} />
       <KeepSize />
+      <Steady pace={pace} />
       <EffectComposer multisampling={0}>
         <Bloom mipmapBlur intensity={1.25} luminanceThreshold={0.1} luminanceSmoothing={0.3} levels={small ? 5 : 7} radius={0.72} />
         <ChromaticAberration ref={lens.aberration} offset={offset} radialModulation modulationOffset={0.1} />
@@ -2419,15 +2421,16 @@ export default function ManifestoScene({ active, bridge }: Props) {
   // No frames until the shaders are compiled (Warmup).
   const [warm, setWarm] = useState(false);
   const warmed = useCallback(() => setWarm(true), []);
+  const steady = useSteady(1.5);
   return (
     <Canvas
       frameloop={active && warm ? 'always' : 'never'}
-      dpr={[1, 1.5]}
+      dpr={steady.dpr}
       camera={{ position: [0, 0, DISTANCE], fov: FOV, near: 0.1, far: 200 }}
       gl={{ antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' }}
       style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
     >
-      <Scene bridge={bridge} onWarm={warmed} />
+      <Scene bridge={bridge} onWarm={warmed} pace={steady.pace} />
     </Canvas>
   );
 }

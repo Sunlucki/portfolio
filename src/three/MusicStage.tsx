@@ -3,6 +3,7 @@ import { Billboard, useTexture } from '@react-three/drei';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { flow } from './flow';
+import { Steady, Warm, useSteady } from './Steady';
 import { FOV, RIM, SQUASH, inPlay, placeCamera } from './musicFloor';
 
 /**
@@ -295,15 +296,18 @@ function Stage({ bands, clock, playing, progress, onToggle, onSeek }: StageProps
 type MusicStageProps = StageProps & { active: boolean };
 
 export default function MusicStage({ active, ...stage }: MusicStageProps) {
+  const steady = useSteady(2);
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
-      dpr={[1, 2]}
+      dpr={steady.dpr}
       camera={{ position: [0, 4.8, 7], fov: FOV }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       style={{ touchAction: 'pan-y' }}
     >
       <Stage {...stage} />
+      <Warm />
+      <Steady pace={steady.pace} />
     </Canvas>
   );
 }

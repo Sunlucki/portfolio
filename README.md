@@ -36,7 +36,7 @@ On phones the first frames are drawn slightly smaller, with the backdrop extende
 
 The first cut-out loads with the page (preloaded in `index.html`); the other frames (some 3 MB on a phone, 5 MB on a desktop) once the page has loaded and the browser is idle, or as soon as the page is scrolled (`src/afterLoad.ts`), so they never hold up the page's own files: cut-outs first, then video frames coarse-to-fine (every 8th first), so scrubbing works before everything has downloaded. Phones get a 1280 px set, desktops a 1920 px set, all WebP.
 
-The canvases are sized from their own box (a ResizeObserver: Safari can run the set-up before the styles apply, which left the hero stretched and blurred) and never sharper than the frames themselves. Each layer is drawn only while it can be seen, the cut-out's photo at 1x (it only shows where the pointer burns through the print), and the frames around the playhead are decoded ahead of drawing. Measured in Safari 26 over WebDriver (safaridriver): the hero went from 34 to 60 fps at the median, with 3 frames over 34 ms instead of 35.
+The canvases are sized from their own box (a ResizeObserver: Safari can run the set-up before the styles apply, which left the hero stretched and blurred) and never sharper than the frames themselves. Each layer is drawn only while it can be seen, the cut-out's photo at 1x (it only shows where the pointer burns through the print), and the frames around the playhead are decoded ahead of drawing. Measured in Safari 26 over WebDriver (safaridriver): the hero went from 34 to 60 fps at the median, with 3 frames over 34 ms instead of 35. Since 2026-11-19 Chrome, Firefox and Android get the frames as files and keep the dozen round the playhead decoded to bitmaps off the main thread (further the way the page scrolls; a frame not decoded yet is stood in for by its nearest neighbour, never waited for): Chrome decoded an image on the spot as it was first drawn, 30 ms in the middle of a scroll. Safari keeps the images: it makes a bitmap of a file slowly and partly on the main thread (the hero fell from 62 to 45 fps so), and draws an image as fast.
 
 ## The manifesto
 
@@ -52,6 +52,18 @@ Straight after the hero, ten phrases (Bogdan's own lines), each written in parti
 - The layer is transparent, not CSS-blended: a last pass (ScreenAlpha) gives each pixel the alpha of its brightest channel, which composites exactly like a screen blend without making the browser (Safari above all) blend a full-screen layer on every frame.
 - Smoothness: the rig runs before the cloud in every frame, so the pair of shapes on the GPU always matches the morph; the lens kick follows the eased scroll, not the wheel's steps; both 3D scenes (this one and the phone) mount and compile their shaders in the background (`compileAsync`) while the hero plays, so nothing is set up mid-scroll.
 - Without WebGL the phrases are shown as plain text.
+
+## Frame rate
+
+The scenes keep their particles, shaders and effects on every device; what gives on a slow one is the resolution. Each React Three Fiber canvas (the manifesto, the particle scene, the music stage, the contact scene) measures its own frames and, slow for a second and a half, steps its pixel ratio down by a fifth until the screen's rate holds (`src/three/pace.ts`, applied by `src/three/Steady.tsx`; down to 0.7 of a CSS pixel at the least, the points' sizes following it). If three steps in a row change nothing, the GPU is not what is slow, and the resolution goes back for good; steady for a while, it tries one step up, once. `npm test` plays it against a simulated screen.
+
+Nothing is set up in the frame it is first seen in: shaders are compiled in the background before a scene draws and their errors are not read back in production (that waits for the build), textures go to the GPU one at a time while the browser is idle (`Warm`), the About portrait's three pictures likewise, and the phone's grid of films decodes each picture before drawing it and sends the grid to the GPU once a batch.
+
+`node scripts/qa-fps.mjs <label> [url] [--mobile] [--cpu=4]` scrolls the page in Chrome and prints the frame times per section and what ran in every long frame. On an M2, 2026-11-19, a build scrolled at 1400 px a second: 59.9 fps with no frame over 34 ms on a desktop (the hero was at 49 fps, the Stack had a 267 ms frame); with the CPU slowed four times, frames over 50 ms fell from 18 to 3 on a desktop and from 6 to 2 on an Android phone.
+
+The Graphics rings (2026-11-19). Bogdan saw the page stutter as the F-22 came in; measured in Safari, the same two stalls of 107 to 123 ms were there in a build without the jet, and gone with the rings' front covers hidden: each of the 32 covers kept a second layer (a back-face rule on its face as well as on itself) and a label that was see-through but painted, with a backdrop blur. The face now lives in its cover's layer and the label is not painted until its cover is pointed at (WebKit: 60 ms stalls down to 36). The back halves are dimmed by black laid over them instead of a brightness filter, the same picture, which Firefox worked out again for every cover on every frame (15 frames a second there, 21 now; Firefox is still the slowest in this section). The jet itself is drawn in 15 draws instead of 31 and its file is 633 KB instead of 892 (`scripts/pack-raptor.py`, after `prepare-raptor.py`), and phones don't get it at all, his call: there the model is not fetched and the particle scene draws in one call.
+
+`node scripts/qa-anywhere.mjs` serves a build and measures the same way in any browser that opens `?qa=<name>`, with no debugging port: real Safari (`open -a Safari …`), the iOS simulator (`xcrun simctl openurl …`), a phone on the same Wi-Fi. `&deep=1` adds what the page did in each long frame, `&css=<rules>` tries the page without something before the code is changed: the rings' stalls were found by hiding one part after another that way.
 
 ## The 3D cursor
 
@@ -170,7 +182,7 @@ src/
   heroPupil.json        the pupil's centre and radius in the hero's last frames (generated)
   promo/                the products' promos in the project cards (Promo.tsx; saas/ and oner/ copied from SIMBIA)
   sections/             Hero (+ heroVeil.ts), Manifesto, About, Numbers, Stack, Services, Projects, FlowSections (Apps, Graphics + GraphicsProject, Video + VideoFeed, Music), Contact
-  three/                PhoneScene, ManifestoScene (+ earth.ts, aboutStage.ts, KeepSize), FlowScene (+ flow.ts), noise.ts, MusicStage (+ musicFloor.ts), cursor3d
+  three/                PhoneScene, ManifestoScene (+ earth.ts, aboutStage.ts, KeepSize), FlowScene (+ flow.ts), noise.ts, MusicStage (+ musicFloor.ts), cursor3d, Steady (+ pace.ts): the frame rate
   vendor/react-bits/    Micro Slats, Tech Text, Folder Float (unmodified but for one renamed parameter)
 scripts/
   prepare-media.py      builds hero frames (+ Vision cut-outs), card images, the WordPress slides and films, marquee tiles, icons and the music from local sources

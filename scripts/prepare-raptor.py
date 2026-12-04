@@ -20,6 +20,7 @@ from below or from the side, so that the words read as it dives nose down, the t
 bottom's with its belly), its corners its own, so the pictures don't smear across the edges.
 
 The model's frame: nose +z, up +y, left wing +x. Run with a Python that has numpy and Pillow (/usr/bin/python3).
+Then run scripts/pack-raptor.py, which makes what this writes lighter to fetch and to draw (2026-11-19).
 """
 import io, json, os, struct
 import numpy as np

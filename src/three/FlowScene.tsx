@@ -8,6 +8,7 @@ import { flow, phoneLayout, PERSPECTIVE } from './flow';
 import { FOV as MUSIC_FOV, RIM, inPlay, placeCamera } from './musicFloor';
 import { NOISE_GLSL } from './noise';
 import { Raptor, type RaptorPlace } from './Raptor';
+import { Steady, Warm, useSteady } from './Steady';
 
 /**
  * The particle scene behind the Mobile Apps, Graphics and Video sections (sections/FlowSections.tsx holds it, a
@@ -332,17 +333,26 @@ function filmGrid(sources: string[]) {
   texture.generateMipmaps = false; // (it wraps in the shader: no seams)
   texture.minFilter = THREE.LinearFilter;
   const [w, h] = GRID_CELL;
+  // (each picture decoded before it is drawn, not as it is: drawn straight from its file it held the page up for as
+  // long as it took to decode; and the grid goes to the GPU once for the pictures that came in together, not once each)
+  let sending = 0;
   sources.forEach((src, i) => {
     const image = new Image();
     image.crossOrigin = 'anonymous';
-    image.onload = () => {
-      const [iw, ih] = [image.naturalWidth, image.naturalHeight];
-      const scale = Math.max(w / iw, h / ih); // (cover: its middle)
-      const [sw, sh] = [w / scale, h / scale];
-      ctx.drawImage(image, (iw - sw) / 2, (ih - sh) / 2, sw, sh, (i % 3) * (w + GRID_GAP), Math.floor(i / 3) * pitch, w, h);
-      texture.needsUpdate = true;
-    };
     image.src = src;
+    image.decode().then(
+      () => {
+        const [iw, ih] = [image.naturalWidth, image.naturalHeight];
+        const scale = Math.max(w / iw, h / ih); // (cover: its middle)
+        const [sw, sh] = [w / scale, h / scale];
+        ctx.drawImage(image, (iw - sw) / 2, (ih - sh) / 2, sw, sh, (i % 3) * (w + GRID_GAP), Math.floor(i / 3) * pitch, w, h);
+        sending ||= window.setTimeout(() => {
+          sending = 0;
+          texture.needsUpdate = true;
+        }, 250);
+      },
+      () => {},
+    );
   });
   return { texture, height: canvas.height, row: pitch / canvas.height };
 }
@@ -859,18 +869,25 @@ function Scene() {
         )}
       </group>
       {!still && <points ref={dots} geometry={geometry} material={material} frustumCulled={false} />}
-      <Suspense fallback={null}>
-        <Raptor place={jet} />
-      </Suspense>
+      <Warm />
+      {/* (not on phones, his call, 2026-11-19: the vortex goes up the rings by itself there, and the model is not
+          fetched) */}
+      {!small && (
+        <Suspense fallback={null}>
+          <Raptor place={jet} />
+          <Warm />
+        </Suspense>
+      )}
     </>
   );
 }
 
 export default function FlowScene({ active }: { active: boolean }) {
+  const steady = useSteady(1.75);
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
-      dpr={[1, 1.75]}
+      dpr={steady.dpr}
       camera={{ position: [0, 0, DISTANCE], fov: FOV, near: 0.1, far: 100 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       style={{ pointerEvents: 'none' }}
@@ -882,6 +899,7 @@ export default function FlowScene({ active }: { active: boolean }) {
         <Lightformer form="rect" intensity={0.6} color="#ffd9b3" position={[4, -0.5, 1]} rotation-y={-Math.PI / 2} scale={[4, 3, 1]} />
       </Environment>
       <Scene />
+      <Steady pace={steady.pace} />
     </Canvas>
   );
 }

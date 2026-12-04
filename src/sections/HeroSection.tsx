@@ -93,8 +93,20 @@ export function HeroSection() {
 
     const mobile = window.matchMedia('(max-width: 767px)').matches; // lighter 1280 px frame set
     const phone = window.matchMedia('(max-width: 639px)').matches; // two-line headline → loosened framing
-    const frames: Record<Layer, HTMLImageElement[]> = { bg: [], fg: [] };
-    const ready: Record<Layer, boolean[]> = { bg: new Array(HERO_FRAMES).fill(false), fg: new Array(HERO_FG_FRAMES).fill(false) };
+    // The frames as files, the ones round the playhead decoded to bitmaps ahead, off the main thread (`want`, below).
+    // In Safari (and every browser on an iPhone) they are images instead, drawn as they are, the next few asked to be
+    // decoded ahead. Measured on 1920 px frames, 2026-11-19: Chrome decodes an image on the spot as it is first drawn,
+    // 30 ms in the middle of a scroll, and draws a bitmap at once; WebKit makes a bitmap of a file in 10 ms, part of it
+    // on the main thread (the hero fell from 62 to 45 frames a second so), and draws an image as fast as a bitmap.
+    type Frame = ImageBitmap | HTMLImageElement;
+    const asImages = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    const COUNT: Record<Layer, number> = { bg: HERO_FRAMES, fg: HERO_FG_FRAMES };
+    const files: Record<Layer, Array<Blob | HTMLImageElement>> = { bg: [], fg: [] };
+    const frames: Record<Layer, Array<Frame | undefined>> = { bg: [], fg: [] };
+    const decoding: Record<Layer, boolean[]> = { bg: [], fg: [] };
+    const hinted: Record<Layer, number[]> = { bg: [], fg: [] };
+    let alive = true;
+    let way = 1; // which way the playhead last moved
     let position = 0; // fractional frame index
     let progress = 0;
     let slatsOff = false;
@@ -105,15 +117,16 @@ export function HeroSection() {
 
     // Desktop: centred cover. Phones: the first frames are drawn a bit smaller and bottom-anchored,
     // leaving headroom (filled by the backdrop) for the two-line headline.
-    const place = (canvas: HTMLCanvasElement, img: HTMLImageElement) => {
-      let scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+    const place = (canvas: HTMLCanvasElement, frame: Frame) => {
+      const img = 'naturalWidth' in frame ? { width: frame.naturalWidth, height: frame.naturalHeight } : frame;
+      let scale = Math.max(canvas.width / img.width, canvas.height / img.height);
       if (phone) {
-        const loose = (canvas.height * (1 - HEADROOM)) / img.naturalHeight;
+        const loose = (canvas.height * (1 - HEADROOM)) / img.height;
         const k = 1 - (1 - Math.min(1, progress / LOOSE_UNTIL)) ** 3;
         scale = loose + (scale - loose) * k;
       }
-      const w = img.naturalWidth * scale;
-      const h = img.naturalHeight * scale;
+      const w = img.width * scale;
+      const h = img.height * scale;
       return [(canvas.width - w) / 2, phone ? canvas.height - h : (canvas.height - h) / 2, w, h] as const;
     };
 
@@ -121,40 +134,74 @@ export function HeroSection() {
     // grows towards the next framing while i+1 fades in over it from its smaller size, so in-between
     // positions look like real in-between frames rather than a double exposure. Frame i always covers
     // the canvas, which keeps the edges filled while i+1 is still smaller than the screen.
+    // A frame that is not decoded yet never holds the page up: the nearest decoded one is drawn in its place (what
+    // was drawn stays if there is none), and the layer is painted again as the frame comes in (`want`).
     const drawLayer = (layer: Layer, ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, count: number) => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
       const base = Math.floor(position);
-      if (layer === 'fg' && base >= count) return;
-      let i = Math.min(base, count - 1);
-      while (i >= 0 && !ready[layer][i]) i--;
-      if (i < 0) return;
-      const [x, y, w, h] = place(canvas, frames[layer][i]);
+      if (layer === 'fg' && base >= count) return ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const at = Math.min(base, count - 1);
+      let i = at;
+      for (let d = 1; !frames[layer][i] && d < count; d++) i = frames[layer][at - d] ? at - d : frames[layer][at + d] ? at + d : i;
+      const frame = frames[layer][i];
+      if (!frame) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const [x, y, w, h] = place(canvas, frame);
       const t = i === base ? position - base : 0;
       if (t === 0 || i + 1 >= HERO_FRAMES) {
-        ctx.drawImage(frames[layer][i], x, y, w, h);
+        ctx.drawImage(frame, x, y, w, h);
         return;
       }
       const [s, cx, cy] = HERO_MOTION[i];
       const ox = x + cx * w;
       const oy = y + cy * h;
       const zoomed = (k: number) => [ox + (x - ox) * k, oy + (y - oy) * k, w * k, h * k] as const;
-      ctx.drawImage(frames[layer][i], ...zoomed(s ** t));
-      if (i + 1 < count && ready[layer][i + 1]) {
+      ctx.drawImage(frame, ...zoomed(s ** t));
+      const next = i + 1 < count ? frames[layer][i + 1] : undefined;
+      if (next) {
         ctx.globalAlpha = t;
-        ctx.drawImage(frames[layer][i + 1], ...zoomed(s ** (t - 1)));
+        ctx.drawImage(next, ...zoomed(s ** (t - 1)));
         ctx.globalAlpha = 1;
       }
     };
 
-    // Asks the browser to decode the frames around the playhead ahead of drawing them: Safari otherwise
-    // decodes a 1920 px frame on the spot when it is first drawn, in the middle of a scroll frame.
-    const decodedAt: Record<Layer, number[]> = { bg: [], fg: [] };
-    const predecode = (layer: Layer, count: number) => {
-      const now = performance.now();
-      for (let i = Math.max(0, Math.floor(position) - 1); i <= Math.min(count - 1, Math.floor(position) + 4); i++) {
-        if (!ready[layer][i] || now - (decodedAt[layer][i] ?? -Infinity) < 2000) continue;
-        decodedAt[layer][i] = now;
-        frames[layer][i].decode().catch(() => {});
+    // Keeps the frames round the playhead decoded, further the way it moves, and lets go of the ones it has left
+    // (a decoded 1920 px frame is 8 MB). Decoded off the main thread, drawing one costs a copy on the GPU: decoded on
+    // the spot as it was first drawn, a frame held the page up for 30 ms in the middle of a scroll.
+    const [AHEAD, BEHIND, KEPT] = mobile ? [7, 2, 9] : [9, 2, 11];
+    const want = (layer: Layer) => {
+      const count = COUNT[layer];
+      const at = Math.floor(position);
+      if (asImages) {
+        const now = performance.now();
+        for (let i = Math.max(0, at - 1); i <= Math.min(count - 1, at + 4); i++) {
+          const img = frames[layer][i] as HTMLImageElement | undefined;
+          if (!img || now - (hinted[layer][i] ?? -Infinity) < 2000) continue;
+          hinted[layer][i] = now;
+          img.decode().catch(() => {});
+        }
+        return;
+      }
+      for (let i = 0; i < count; i++) {
+        if (frames[layer][i] && Math.abs(i - at) > KEPT) {
+          const left = frames[layer][i]!;
+          if ('close' in left) left.close();
+          frames[layer][i] = undefined;
+        }
+      }
+      const [from, to] = way > 0 ? [at - BEHIND, at + AHEAD] : [at - AHEAD, at + BEHIND];
+      for (let i = Math.max(0, from); i <= Math.min(count - 1, to); i++) {
+        const file = files[layer][i];
+        if (frames[layer][i] || decoding[layer][i] || !file) continue;
+        decoding[layer][i] = true;
+        createImageBitmap(file).then(
+          (frame) => {
+            decoding[layer][i] = false;
+            if (!alive || Math.abs(i - Math.floor(position)) > KEPT) return frame.close();
+            frames[layer][i] = frame;
+            if (Math.abs(i - position) < 2 || !frames[layer][Math.min(count - 1, Math.floor(position))]) requestPaint();
+          },
+          () => (decoding[layer][i] = false),
+        );
       }
     };
 
@@ -162,13 +209,11 @@ export function HeroSection() {
     // cut-out is gone after 27%.
     const paint = () => {
       raf = 0;
-      if (progress > 0.07) {
-        drawLayer('bg', bg, bgCanvas, HERO_FRAMES);
-        predecode('bg', HERO_FRAMES);
-      }
+      want('bg');
+      if (progress > 0.07) drawLayer('bg', bg, bgCanvas, HERO_FRAMES);
       if (progress < 0.28) {
+        want('fg');
         drawLayer('fg', fg, fgSource, HERO_FG_FRAMES);
-        predecode('fg', HERO_FG_FRAMES);
         sourceChanged = true;
         wakeVeil();
       }
@@ -194,25 +239,38 @@ export function HeroSection() {
       requestPaint();
     };
 
-    const fetchFrame = ([layer, i]: [Layer, number]) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        ready[layer][i] = true;
-        requestPaint();
+    // (a frame that fails to load: its neighbours are drawn in its place)
+    const fetchFrame = ([layer, i]: [Layer, number], asImage = asImages) => {
+      const loaded = (file: Blob | HTMLImageElement) => {
+        if (!alive) return;
+        if (asImages) {
+          frames[layer][i] = file as HTMLImageElement;
+          requestPaint();
+        } else {
+          files[layer][i] = file;
+          want(layer);
+        }
       };
-      img.src = frameSrc(layer, mobile, i);
-      frames[layer][i] = img;
+      if (asImage) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => loaded(img);
+        img.src = frameSrc(layer, mobile, i);
+      } else {
+        fetch(frameSrc(layer, mobile, i))
+          .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(response.statusText))))
+          .then(loaded, () => {});
+      }
     };
-    // The opening's cut-out at once; the other frames (some 3 MB) once the page is in and the browser idle, or as soon
-    // as the page moves, so they don't hold up the page's own files.
-    fetchFrame(LOAD_ORDER[0]);
+    // The opening's cut-out at once (as an image: the page preloads it as one); the other frames (some 3 MB) once the
+    // page is in and the browser idle, or as soon as the page moves, so they don't hold up the page's own files.
+    fetchFrame(LOAD_ORDER[0], true);
     let restAsked = false;
     const fetchRest = () => {
       if (restAsked) return;
       restAsked = true;
       window.removeEventListener('scroll', fetchRest);
-      LOAD_ORDER.slice(1).forEach(fetchFrame);
+      LOAD_ORDER.slice(1).forEach((frame) => fetchFrame(frame));
     };
     const restLater = afterLoad(fetchRest);
     window.addEventListener('scroll', fetchRest, { passive: true });
@@ -233,6 +291,7 @@ export function HeroSection() {
         const next = playhead.frame / (HERO_FRAMES - 1);
         velocity = (next - progress) / Math.max(0.008, (now - lastUpdate) / 1000);
         lastUpdate = now;
+        if (playhead.frame !== position) way = Math.sign(playhead.frame - position);
         position = playhead.frame;
         progress = next;
         section.dataset.frame = position.toFixed(3); // read by the career timeline to meet the pupil
@@ -391,7 +450,8 @@ export function HeroSection() {
       veil.destroy();
       restLater();
       window.removeEventListener('scroll', fetchRest);
-      for (const layer of ['bg', 'fg'] as const) frames[layer].forEach((img) => (img.onload = null));
+      alive = false;
+      for (const layer of ['bg', 'fg'] as const) frames[layer].forEach((frame) => frame && 'close' in frame && frame.close());
       hint.revert();
       timeline.revert();
       observer.revert();

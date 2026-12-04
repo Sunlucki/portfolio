@@ -250,6 +250,20 @@ function run(
     raf = requestAnimationFrame(tick);
   }
 
+  // Its three pictures and its shader go to the GPU as it is first drawn: sent now instead, one at a time while the
+  // browser is idle and it is still off the screen, not all in the frame it comes up in (70 ms on a slow phone).
+  const idle = (step: () => void) => (window.requestIdleCallback ? window.requestIdleCallback(step, { timeout: 600 }) : window.setTimeout(step, 100));
+  const cancelIdle = (id: number) => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
+  const sends = [
+    ...(['tImage', 'tDepth', 'tSpecular'] as const).map((name, unit) => () => (program.uniforms[name].value as Texture).update(unit)),
+    () => !shown && renderer.render({ scene: mesh }),
+  ];
+  const send = () => {
+    sends.shift()?.();
+    warm = sends.length ? idle(send) : 0;
+  };
+  let warm = idle(send);
+
   const sizes = new ResizeObserver(resize);
   sizes.observe(canvas);
   const seen = new IntersectionObserver(([entry]) => {
@@ -261,6 +275,7 @@ function run(
 
   return () => {
     cancelAnimationFrame(raf);
+    if (warm) cancelIdle(warm);
     sizes.disconnect();
     seen.disconnect();
     window.removeEventListener('pointermove', onPointer);

@@ -277,8 +277,10 @@ export function GraphicsSection() {
         };
         if (!front)
           return (
-            <div key={k} ref={face} className="absolute overflow-hidden rounded-2xl" style={place}>
-              <img src={tile.src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover brightness-[0.45]" />
+            // (dimmed by black laid over it, 55%: the same picture as a brightness filter of 0.45, which Firefox worked
+            // out again for all 32 of them on every frame, at 15 frames a second)
+            <div key={k} ref={face} className="absolute overflow-hidden rounded-2xl after:absolute after:inset-0 after:bg-black/[0.55] after:content-['']" style={place}>
+              <img src={tile.src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
             </div>
           );
         const [slug, picture] = COVER_OF[tile.i];
@@ -294,7 +296,9 @@ export function GraphicsSection() {
             className="cover absolute outline-none"
             style={{ ...place, ...hidden }}
           >
-            <span className="cover-face absolute inset-0 overflow-hidden rounded-2xl ring-1 ring-white/10" style={hidden}>
+            {/* (the face in its cover's own layer, with no back-face rule of its own: one more layer for each of the
+                32 covers, and the page stalled for 60 ms in Safari twice as the rings crossed the screen) */}
+            <span className="cover-face absolute inset-0 overflow-hidden rounded-2xl ring-1 ring-white/10">
               <img src={tile.src} alt={tile.alt} loading="lazy" decoding="async" draggable={false} width={840} height={540} className="h-full w-full object-cover" />
               <span aria-hidden className="cover-label absolute inset-0 grid place-items-center bg-black/35">
                 <span className="flex items-center gap-1.5 rounded-full border border-white/80 bg-black/30 px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-white backdrop-blur-sm">

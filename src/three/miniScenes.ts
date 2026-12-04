@@ -83,6 +83,7 @@ function context() {
   if (renderer !== undefined) return renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.debug.checkShaderErrors = import.meta.env.DEV; // (read back as a shader is first used, which waits for it)
     renderer.setPixelRatio(1); // (the canvases' own pixels)
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
