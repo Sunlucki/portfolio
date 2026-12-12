@@ -458,7 +458,12 @@ APP_SCREENS_DIR = os.path.join(SITES, "..", "apps")
 APP_SCREENS = {
     "iapply": ["01-home.png", "02-qr-code.png", "03-shift-market.png", "04-coordinator-dashboard.png"],
     "taxi": ["01-dashboard.png", "02-earnings.png", "03-documents.png", "05-schedule.png"],
-    "cashflow": ["01-overview.png", "02-debt-payoff.png", "03-spending-by-category.png", "04-debt-and-savings-status.png"],
+    # (2026-12-04: BizPulse and SIMBIA CRM added, CashFlow's screens taken anew; captured in a simulator of their own in
+    # the apps' demo modes: `-demo 1 -section …`, `-CashFlowSampleData -AppTourCompleted YES -AppTab …`, `-uiDemo -uiOpen …`)
+    "bizpulse": ["01-overview.png", "02-orders.png", "03-crm.png", "04-warehouse.png"],
+    "cashflow": ["11-overview.png", "12-budget.png", "13-goals-and-debts.png", "14-timelines.png"],
+    # (SIMBIA CRM in its black-and-white look, Graphite, dark: his call of 2026-12-04; built from the crm-mono branch)
+    "simbia": ["11-dashboard-graphite.png", "12-priorities-graphite.png", "13-leads-graphite.png", "14-kanban-graphite.png"],
 }
 
 def app_screens():

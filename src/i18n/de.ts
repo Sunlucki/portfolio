@@ -106,7 +106,7 @@ const de: Copy = {
     ],
   },
   projects: {
-    title: 'Webprojekte',
+    title: 'Web-Apps',
     caseStudy: 'Case Study auf Anfrage',
     demo: '{name}: Produktdemo',
     sites: 'Websites',
@@ -142,13 +142,15 @@ const de: Copy = {
       chapters: ['Bewerber', 'Registrierung', 'Dokumente', 'Vertrag', 'Auto', 'Flotte', 'Fahrer-App'],
     },
     wordpress: {
-      category: 'Kundenwebsites · WordPress & Elementor',
-      name: 'WordPress-Websites',
+      category: 'Kundenwebsites · React, WordPress & Elementor',
+      name: 'Kundenwebsites',
       description:
-        'Websites für kleine Unternehmen, gestaltet und gebaut auf WordPress: eine Pâtisserie, ein Barbershop mit Onlinebuchung, ein Umzugsunternehmen in Kanada, eine medizinische Fachschule, eine Druckerei, ein Friseursalon, eine Streetwear-Marke und Onlineshops.',
+        'Websites für kleine Unternehmen, gestaltet und gebaut mit React und auf WordPress: eine Barberschule mit Kursanmeldung und Schülerbereich, eine Zimtschnecken-Bäckerei, eine Pâtisserie, ein Barbershop mit Onlinebuchung, ein Umzugsunternehmen in Kanada, eine medizinische Fachschule, eine Druckerei, ein Friseursalon, eine Streetwear-Marke und Onlineshops.',
       alts: ['Website der Pâtisserie KREEM auf einem Laptop', 'Website des Barbershops Black Point auf einem Laptop', 'Website von Lizard Moving auf einem Tablet'],
       // each site's frames, in order
       slides: {
+        ANTMIGHT: ['Startseite der Barberschule ANTMIGHT'],
+        'Słodko Mi': ['Startseite der Zimtschnecken-Bäckerei Słodko Mi'],
         'Lizard Moving': ['Demo der mobilen Website von Lizard Moving', 'Website von Lizard Moving auf einem Tablet', 'Startseite von Lizard Moving'],
         'Magic Patron': ['Demo der mobilen Website von Magic Patron', 'Onlineshop von Magic Patron auf einem Smartphone', 'Startseite von Magic Patron', 'Produktseite von Magic Patron'],
         Alibia: ['Demo des mobilen Shops von Alibia', 'Onlineshop von Alibia auf einem Laptop', 'Startseite von Alibia', 'Shopseite von Alibia'],
@@ -168,10 +170,19 @@ const de: Copy = {
   apps: {
     title: 'Mobile Apps',
     caption:
-      'Native SwiftUI-Apps neben den Webplattformen: Einstempeln per QR, GPS und NFC für Personaldienstleister, eine Fahrer-App für eine Taxiflotte und ein privater Berater für die eigenen Finanzen.',
+      'Native SwiftUI-Apps neben den Webplattformen: eine Zentrale für Bestellungen, CRM, Mail und Lager mehrerer Shops, ein privater Berater für die eigenen Finanzen, das Vertriebs-CRM für die Hosentasche, Zeiterfassung per QR, GPS und NFC für Personaldienstleister und eine Fahrer-App für eine Taxiflotte.',
     drag: 'Karten ziehen',
     previous: 'Vorherige App',
     next: 'Nächste App',
+    bizpulse: {
+      tagline: 'Eine Zentrale für mehrere Shops: Bestellungen, CRM, Mail und Lager',
+      screens: [
+        { caption: 'Übersicht', alt: 'BizPulse-Übersicht: Umsatz zweier Shops in 30 Tagen mit Tagesdiagramm, Bestellungen, durchschnittlichem Bestellwert und Lieferstatus' },
+        { caption: 'Bestellungen', alt: 'BizPulse-Bestellungen aus beiden Shops mit Zahlungs- und Packstatus und einem Hinweis auf einen Versandfehler' },
+        { caption: 'CRM', alt: 'BizPulse-CRM: Kunden beider Shops mit Bestellungen, Summen und dem Datum der letzten Bestellung' },
+        { caption: 'Lager', alt: 'BizPulse-Lager: Artikel mit niedrigem Bestand, verbleibende Stückzahl und Barcode-Scanner' },
+      ],
+    },
     iapply: {
       tagline: 'Zeiterfassung und Schichten für Personaldienstleister',
       screens: [
@@ -193,10 +204,19 @@ const de: Copy = {
     cashflow: {
       tagline: 'Ein privater Berater für die eigenen Finanzen',
       screens: [
-        { caption: 'Übersicht', alt: 'CashFlow-Übersicht: monatliche Einnahmen, Ausgaben und Verpflichtungen, was übrig bleibt, und Ausgaben nach Kategorie' },
-        { caption: 'Tilgungsplan', alt: 'CashFlow-Tilgungsplan: Schulden mit Schneeball- und Lawinenmethode und dem Datum der Schuldenfreiheit' },
-        { caption: 'Ausgaben nach Kategorie', alt: 'CashFlow-Ausgaben nach Kategorie: ein Ringdiagramm mit dem Anteil jeder Kategorie' },
-        { caption: 'Schulden und Ersparnisse', alt: 'CashFlow-Status von Schulden und Ersparnissen mit einem Sparziel-Ring und einer Karte mit KI-Einblick' },
+        { caption: 'Übersicht', alt: 'CashFlow-Übersicht: Ring der Monatsausgaben nach Kategorie, Einkommen, verplantes und freies Geld' },
+        { caption: 'Budget', alt: 'CashFlow-Budget: Monatsausgaben, Beträge für Ziele und Schulden, monatliche Kategorien mit Limits' },
+        { caption: 'Ziele und Schulden', alt: 'CashFlow-Ziele und Schulden: Notgroschen und Urlaubsziel mit Fortschritt und monatlichen Einzahlungen' },
+        { caption: 'Kalender', alt: 'CashFlow-Kalender: ein Monat mit Einnahmen, Ausgaben, Zielen und Schulden sowie der nächsten Zahlung' },
+      ],
+    },
+    simbia: {
+      tagline: 'Das Vertriebs-CRM für die Hosentasche',
+      screens: [
+        { caption: 'Dashboard', alt: 'SIMBIA-CRM-Dashboard: Leads, heiße Leads, Conversion, Pipeline-Wert und die Kontakte des Tages mit Scoring' },
+        { caption: 'Prioritäten', alt: 'SIMBIA-CRM-Prioritäten: wen man jetzt anrufen sollte, jeder Lead mit Scoring, nächstem Schritt und Anruftaste' },
+        { caption: 'Leads', alt: 'SIMBIA-CRM-Leads mit Phasenfiltern, Scoring und Dealwerten' },
+        { caption: 'Kanban', alt: 'SIMBIA-CRM-Kanban: Deals nach Phase' },
       ],
     },
   },
@@ -253,10 +273,10 @@ const de: Copy = {
     projects: {
       hype: { name: 'HYPE', kind: 'Logo, Event-Poster, Badges und Einlassbänder', client: '', problem: '', solution: '' },
       ihor: { name: 'Ihor Poperechny', kind: 'Musikposter und Visitenkarten', client: '', problem: '', solution: '' },
-      'dc-consulting': { name: 'DC Consulting', kind: 'Logo, Mappe und Gutschein', client: '', problem: '', solution: '' },
+      'dc-consulting': { name: 'DC Consulting', kind: 'Logo, Mappe und Gutschein', client: 'Notarielle Unterstützung für Ausländer in Polen.', problem: 'Ihre Unterlagen, etwa die Dokumentenmappe, wirkten billig und zeigten nicht die Qualität der Dienstleistung: Die Marke fühlte sich nicht hochwertig an.', solution: 'Eine Premium-Mappe und ein Gutschein in ihren Farben, inspiriert von Luxushäusern wie Louis Vuitton, mit einem Muster aus ihrem Logo, um den wahrgenommenen Wert der Dienstleistung zu steigern.' },
       'touch-coffee': { name: 'Touch Coffee', kind: 'Branding', client: '', problem: '', solution: '' },
-      'da-vinci': { name: 'Da Vinci Tattoo', kind: 'Visitenkarten, Flyer und Pflegeanleitung', client: '', problem: '', solution: '' },
-      'black-point': { name: 'Black Point', kind: 'Barbershop: Branding, Merch, Social Media, Website', client: '', problem: '', solution: '' },
+      'da-vinci': { name: 'Da Vinci Tattoo', kind: 'Visitenkarten, Flyer und Pflegeanleitung', client: 'Ein Tattoostudio.', problem: 'Es brauchte einen frischen Auftritt und hatte weder professionelle Visitenkarten noch Pflegehinweise oder Flyer, auch keinen eigenen Stil, der neue Kunden anzieht.', solution: 'Fünf einseitige Visitenkarten im Stil von Tarotkarten, eine Pflegeanleitung, die nach jeder Sitzung mitgegeben wird, und ein Straßenflyer, alles druckfertig, in vier Tagen. Jetzt im Einsatz: Die Karten fallen auf und die Flyer bringen Kunden aus der Umgebung.' },
+      'black-point': { name: 'Black Point', kind: 'Barbershop: Branding, Merch, Social Media, Website', client: 'Ein Barbershop in der ul. Kutrzeby 16G in Poznań, entstanden aus einem ehemaligen Fliesengeschäft.', problem: 'Ein leerer, heruntergekommener Laden sollte nicht nur ein Barbershop werden, sondern ein hybrider Kreativraum mit eigenem Stil.', solution: 'Entwurf und Renovierung (2019–2020), Eröffnung 2021, danach Identität, von Hand bedruckte T-Shirts, virale Reels und TikToks, Anzeigen bei Meta und TikTok sowie die Website.' },
       adaya: { name: 'Adaya', kind: 'Branding', client: '', problem: '', solution: '' },
       'soul-nation': { name: 'Soul Nation Tattoo', kind: 'Branding', client: '', problem: '', solution: '' },
       strimat: { name: 'Strimat', kind: 'Personenbeförderung', client: '', problem: '', solution: '' },
@@ -265,16 +285,16 @@ const de: Copy = {
       'yana-lashes': { name: 'Yana Lashes', kind: 'Visitenkarten', client: '', problem: '', solution: '' },
       'stories-beauty': { name: 'Stories Beauty', kind: 'Branding', with: 'Gemeinsam mit Anita Bakhrami', client: '', problem: '', solution: '' },
       depilacja: { name: 'Depilacja', kind: 'Visitenkarten für Laser-Haarentfernung', with: 'Gemeinsam mit Anita Bakhrami', client: '', problem: '', solution: '' },
-      alibia: { name: 'Alibia', kind: 'Logo, Flyer, Kampagne und Onlineshop', client: '', problem: '', solution: '' },
+      alibia: { name: 'Alibia', kind: 'Logo, Flyer, Kampagne und Onlineshop', client: 'Alibia, Hersteller des Getränks Elixir Panoramix.', problem: 'Sie wollten mehr von ihrem Flaggschiff-Getränk online verkaufen, doch die Marke war für junge Leute kaum sichtbar.', solution: 'Die Musikshow HypeHop mit 30.000 zł Preisgeld (über 1.200 Einsendungen), Greenscreen-Videos, 3D-Produktanimationen, Social Media und Straßenumfragen; dazu ein Onlineshop auf WooCommerce mit BaseLinker, in anderthalb Wochen gebaut, der den Online-Umsatz deutlich steigerte.' },
       'time-relax-body': { name: 'Time Relax Body', kind: 'Branding', client: '', problem: '', solution: '' },
       'na-serio-na-zarty': { name: 'Na Serio Na Żarty', kind: 'Social Media eines Restaurants', client: '', problem: '', solution: '' },
       'mind-logistic': { name: 'Mind Logistic', kind: 'Logo und Corporate Design', client: '', problem: '', solution: '' },
       elixir: { name: 'Elixir Panoramixa', kind: 'Mind Logistic: Flaschenetiketten, Renderings und die Flasche in 3D', client: '', problem: '', solution: '' },
       poucher: { name: 'Poucher', kind: 'Mind Logistic: Koffein-Pouches, die Dose in 3D', client: '', problem: '', solution: '' },
       'elixir-gummies': { name: 'Elixir Cherry Cola', kind: 'Mind Logistic: Fruchtgummi-Beutel, der Beutel in 3D', client: '', problem: '', solution: '' },
-      chang: { name: 'CHANG', kind: 'Thai-Eis-Anhänger: Folierung, Menüs und Aufkleber', client: '', problem: '', solution: '' },
+      chang: { name: 'CHANG', kind: 'Thai-Eis-Anhänger: Folierung, Menüs und Aufkleber', client: 'CHANG verkauft thailändisches Rolleis aus mobilen Anhängern in und um Poznań.', problem: 'Keiner der Anhänger hatte ein einheitliches Erscheinungsbild, also machte sie nichts wiedererkennbar oder hob sie von der Konkurrenz ab.', solution: 'Eine bunte Cartoon-Welt, in Illustrator gezeichnet, ihre Figuren als Gesicht der Marke, entworfen für die Folierung der Anhänger, mit Platz für magnetische Menütafeln, auf denen die Preise von Hand geschrieben werden; die Produktbilder der Menüs entstanden mit KI statt mit einem Fotoshooting. Acht Tage von den ersten Skizzen bis zu den Druckdaten: Alle sechs Anhänger wurden foliert.' },
       currywurst: { name: 'Currywurst Po Polsku', kind: 'Logo, Menü, Verpackungsaufkleber und Storys', client: '', problem: '', solution: '' },
-      'lizard-moving': { name: 'Lizard Moving', kind: 'Logo, Visitenkarte und Handyhülle', client: '', problem: '', solution: '' },
+      'lizard-moving': { name: 'Lizard Moving', kind: 'Logo, Visitenkarte und Handyhülle', client: 'Ein Umzugsunternehmen in Calgary, Kanada.', problem: '', solution: '' },
       'magic-patron': { name: 'Magic Patron', kind: 'Dankeskarte als Beileger und Aufkleber', client: '', problem: '', solution: '' },
       slovianka: { name: 'Slovianka', kind: 'Visitenkarten', client: '', problem: '', solution: '' },
       kreem: { name: 'KREEM', kind: 'Logo und Corporate Design, Website und Angebotskatalog für eine Patisserie', client: '', problem: '', solution: '' },

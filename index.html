@@ -12,6 +12,52 @@
     <link rel="preload" as="image" href="/hero/fg-m/000.webp?v=2" media="(max-width: 767px)" fetchpriority="high" />
   </head>
   <body>
+    <!-- The loader: shown only when the page takes longer than 0.4 s to draw (a first visit on a slow line), gone once
+         the hero's first picture is in (sections/HeroSection.tsx says so). Made by its own script, so a page read
+         without scripts has none of it. -->
+    <style>
+      #loader { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; align-content: center; gap: 28px; background: #040B1C; opacity: 0; animation: loader-in 0.5s 0.4s forwards; transition: opacity 0.5s; pointer-events: none; }
+      #loader::before { content: ''; position: absolute; inset: -20%; background: radial-gradient(40% 36% at 50% 46%, #1261d6 0%, #0a2a66 42%, transparent 72%), radial-gradient(60% 50% at 30% 70%, #0b3585 0%, transparent 70%), radial-gradient(50% 40% at 75% 25%, #07204f 0%, transparent 70%); animation: loader-pulse 3.2s ease-in-out infinite; }
+      #loader.gone { animation: none; opacity: 0; }
+      #loader canvas { position: relative; width: 200px; height: 200px; }
+      #loader p { position: relative; margin: 0; font: 500 11px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0.32em; text-transform: uppercase; color: #B7D3FF; }
+      @keyframes loader-in { to { opacity: 1; } }
+      @keyframes loader-pulse { 0%, 100% { opacity: 0.45; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.12); } }
+    </style>
+    <script>
+      (() => {
+        const loader = document.body.appendChild(document.createElement('div'));
+        loader.id = 'loader';
+        loader.setAttribute('aria-hidden', 'true');
+        loader.innerHTML = '<canvas width="400" height="400"></canvas><p>Loading your experience</p>';
+        // a little planet of points, turning: 320 on a sphere, the near ones larger and brighter, a ring round it.
+        // The ring fills as the page's first files come in (the scripts, styles and pictures the head asks for), and closes when the hero is ready
+        const ctx = loader.firstChild.getContext('2d');
+        const points = [];
+        for (let i = 0; i < 320; i++) { const y = 1 - (i / 319) * 2, r = Math.sqrt(1 - y * y), a = i * 2.399963; points.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
+        for (let i = 0; i < 90; i++) { const a = (i / 90) * 6.2832, r = 1.45 + (i % 3) * 0.07; points.push([Math.cos(a) * r, 0, Math.sin(a) * r]); }
+        const need = [...document.querySelectorAll('link[rel=modulepreload], link[rel=stylesheet], link[rel=preload], script[type=module][src]')].filter((el) => !el.media || matchMedia(el.media).matches).map((el) => el.href || el.src);
+        let on = true, got = 0, ready = false, filled = 0;
+        new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (need.includes(entry.name)) got++; }).observe({ type: 'resource', buffered: true });
+        const draw = (now) => {
+          if (!on) return;
+          const turn = now / 1400, tilt = 0.42;
+          filled += ((ready ? 1 : (0.9 * got) / (need.length || 1)) - filled) * (ready ? 0.2 : 0.06);
+          ctx.clearRect(0, 0, 400, 400);
+          for (let i = 0; i < points.length; i++) {
+            const [x, y, z] = points[i], empty = i >= 320 && (i - 320) / 90 >= filled;
+            const px = x * Math.cos(turn) + z * Math.sin(turn), pz = z * Math.cos(turn) - x * Math.sin(turn);
+            const py = y * Math.cos(tilt) - pz * Math.sin(tilt), depth = (pz * Math.cos(tilt) + y * Math.sin(tilt) + 1.6) / 3.2;
+            ctx.globalAlpha = (0.25 + depth * 0.75) * (empty ? 0.22 : 1);
+            ctx.fillStyle = depth > 0.6 ? '#ffffff' : '#7FB0FF';
+            ctx.beginPath(); ctx.arc(200 + px * 104, 200 + py * 104, 1 + depth * 2, 0, 6.2832); ctx.fill();
+          }
+          requestAnimationFrame(draw);
+        };
+        requestAnimationFrame(draw);
+        addEventListener('hero-ready', () => { ready = true; loader.className = 'gone'; setTimeout(() => { on = false; loader.remove(); }, 600); }, { once: true });
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

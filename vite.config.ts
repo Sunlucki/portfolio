@@ -112,6 +112,7 @@ function cvHead(lang: Lang) {
     `<meta name="author" content="Bogdan Nenadović" />`,
     `<link rel="canonical" href="${url}" />`,
     ...LANGS.map((other) => `<link rel="alternate" hreflang="${other}" href="${SITE}${cvPath(other)}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${SITE}/cv/" />`,
     `<meta property="og:type" content="profile" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:title" content="${escape(t.meta.title)}" />`,
@@ -147,11 +148,12 @@ function languages(): Plugin {
         writeFileSync(join(dir, lang, 'index.html'), copy ? page.replace('</head>', `  <link rel="modulepreload" crossorigin href="/${copy.fileName}">\n  </head>`) : page)
       }
       const day = new Date().toISOString().slice(0, 10)
-      const links = [
-        ...LANGS.map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${SITE}${langPath(lang)}"/>`),
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>`,
-      ].join('\n')
-      const urls = LANGS.map((lang) => `  <url>\n    <loc>${SITE}${langPath(lang)}</loc>\n    <lastmod>${day}</lastmod>\n${links}\n  </url>`).join('\n')
+      // every page with its translations: the landing in each language, then the CV in each
+      const entries = (path: (lang: Lang) => string) => {
+        const links = [...LANGS.map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${SITE}${path(lang)}"/>`), `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${path('en')}"/>`].join('\n')
+        return LANGS.map((lang) => `  <url>\n    <loc>${SITE}${path(lang)}</loc>\n    <lastmod>${day}</lastmod>\n${links}\n  </url>`)
+      }
+      const urls = [...entries(langPath), ...entries(cvPath)].join('\n')
       writeFileSync(
         join(dir, 'sitemap.xml'),
         `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`,

@@ -240,8 +240,9 @@ export function HeroSection() {
     };
 
     // (a frame that fails to load: its neighbours are drawn in its place)
-    const fetchFrame = ([layer, i]: [Layer, number], asImage = asImages) => {
+    const fetchFrame = ([layer, i]: [Layer, number], asImage = asImages, done?: () => void) => {
       const loaded = (file: Blob | HTMLImageElement) => {
+        done?.();
         if (!alive) return;
         if (asImages) {
           frames[layer][i] = file as HTMLImageElement;
@@ -255,22 +256,33 @@ export function HeroSection() {
         const img = new Image();
         img.decoding = 'async';
         img.onload = () => loaded(img);
+        img.onerror = () => done?.();
         img.src = frameSrc(layer, mobile, i);
       } else {
         fetch(frameSrc(layer, mobile, i))
           .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(response.statusText))))
-          .then(loaded, () => {});
+          .then(loaded, () => done?.());
       }
     };
-    // The opening's cut-out at once (as an image: the page preloads it as one); the other frames (some 3 MB) once the
-    // page is in and the browser idle, or as soon as the page moves, so they don't hold up the page's own files.
-    fetchFrame(LOAD_ORDER[0], true);
+    // The opening's cut-out at once (as an image: the page preloads it as one), and with it in the page's loader goes
+    // (index.html); the other frames (some 3 MB) once the page is in and the browser idle, or as soon as the page
+    // moves, so they don't hold up the page's own files.
+    fetchFrame(LOAD_ORDER[0], true, () => window.dispatchEvent(new Event('hero-ready')));
+    // The rest in their order, six at a time. Asked for all at once (measured on the live site at 1.6 Mbit/s,
+    // 2026-12-11) the 107 of them shared the line with everything else the page needs next, and three.js, asked for
+    // at 2.8 s, was in at 20 s; six at a time, the first frames of the scroll come whole and soon, and the rest of
+    // the page keeps most of the line.
     let restAsked = false;
     const fetchRest = () => {
       if (restAsked) return;
       restAsked = true;
       window.removeEventListener('scroll', fetchRest);
-      LOAD_ORDER.slice(1).forEach((frame) => fetchFrame(frame));
+      const queue = LOAD_ORDER.slice(1);
+      const next = () => {
+        const frame = alive && queue.shift();
+        if (frame) fetchFrame(frame, asImages, next);
+      };
+      for (let lane = 0; lane < 6; lane++) next();
     };
     const restLater = afterLoad(fetchRest);
     window.addEventListener('scroll', fetchRest, { passive: true });

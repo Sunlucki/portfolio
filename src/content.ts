@@ -232,15 +232,18 @@ export const PROJECTS: Project[] = [
     },
   },
   {
-    // Bogdan's sites for clients (2026-09-30), also on his Behance; Architect Vision was his own interior design
+    // Bogdan's sites for clients (2026-09-30), also on his Behance; the first two are his React sites of 2026, the rest WordPress; Architect Vision was his own interior design
     // studio, now closed. The sites with a demo film come first; each site in his order: its film, his mockups of
     // it, then pages of it, which scroll on a MacBook (scripts/prepare-media.py).
     ...texts(WP),
-    stack: ['WordPress', 'Elementor'],
+    stack: ['React', 'WordPress', 'Elementor'],
     live: 'https://www.behance.net/styleicon',
     liveLabel: 'Behance',
     images: ['/work/wp-kreem-0.webp', '/work/wp-blackpoint-0.webp', '/work/wp-lizard-0.webp'],
     slides: [
+      // (2026-12-04, his call: the two React sites of 2026, their home pages captured live by scripts/capture-page.mjs)
+      site('ANTMIGHT', 'https://antmight.art', [{ image: '/work/wp-antmight-0.webp', page: true }]),
+      site('Słodko Mi', undefined, [{ image: '/work/wp-slodkomi-0.webp', page: true }]),
       site('Lizard Moving', 'https://lizardmoving.com', [
         { image: '/work/wp-lizard-demo.webp', video: '/work/wp-lizard-demo.mp4' },
         { image: '/work/wp-lizard-0.webp', focus: 'center 45%' },
@@ -443,8 +446,8 @@ export const MUSIC = {
 };
 
 // Mobile apps: Bogdan's native iOS apps (2026-09-30), a section of their own after the web projects (his call);
-// real screens from the iOS Simulator with demo data (scripts/prepare-media.py). SIMBIA CRM's app is left out:
-// Russian only, live data only.
+// real screens from the iOS Simulator with demo data (scripts/prepare-media.py). In his order of 2026-12-04: SIMBIA CRM
+// (its screens in Russian, the app's only language), CashFlow, BizPulse (MEDINN TEC's hub app), then iApply and TAXI BOSS.
 const screens = (images: string[], words: { caption: string; alt: string }[]) => images.map((image, i) => ({ image, ...words[i] }));
 export const MOBILE_APPS: { title: string; drag: string; previous: string; next: string; caption: string; apps: PhoneApp[] } = {
   title: t.apps.title,
@@ -454,6 +457,21 @@ export const MOBILE_APPS: { title: string; drag: string; previous: string; next:
   caption: t.apps.caption,
   apps: [
     {
+      label: 'SIMBIA CRM',
+      tagline: t.apps.simbia.tagline,
+      screens: screens(['/work/app-simbia-0.webp?v=3', '/work/app-simbia-1.webp?v=3', '/work/app-simbia-2.webp?v=3', '/work/app-simbia-3.webp?v=3'], t.apps.simbia.screens),
+    },
+    {
+      label: 'CashFlow',
+      tagline: t.apps.cashflow.tagline,
+      screens: screens(['/work/app-cashflow-0.webp?v=2', '/work/app-cashflow-1.webp?v=2', '/work/app-cashflow-2.webp?v=2', '/work/app-cashflow-3.webp?v=2'], t.apps.cashflow.screens),
+    },
+    {
+      label: 'BizPulse',
+      tagline: t.apps.bizpulse.tagline,
+      screens: screens(['/work/app-bizpulse-0.webp?v=2', '/work/app-bizpulse-1.webp?v=2', '/work/app-bizpulse-2.webp?v=2', '/work/app-bizpulse-3.webp?v=2'], t.apps.bizpulse.screens),
+    },
+    {
       label: 'iApply',
       tagline: t.apps.iapply.tagline,
       screens: screens(['/work/app-iapply-0.webp', '/work/app-iapply-1.webp', '/work/app-iapply-2.webp', '/work/app-iapply-3.webp'], t.apps.iapply.screens),
@@ -462,14 +480,6 @@ export const MOBILE_APPS: { title: string; drag: string; previous: string; next:
       label: 'TAXI BOSS',
       tagline: t.apps.taxi.tagline,
       screens: screens(['/work/app-taxi-0.webp', '/work/app-taxi-1.webp', '/work/app-taxi-2.webp', '/work/app-taxi-3.webp'], t.apps.taxi.screens),
-    },
-    {
-      label: 'CashFlow',
-      tagline: t.apps.cashflow.tagline,
-      screens: screens(
-        ['/work/app-cashflow-0.webp', '/work/app-cashflow-1.webp', '/work/app-cashflow-2.webp', '/work/app-cashflow-3.webp'],
-        t.apps.cashflow.screens,
-      ),
     },
   ],
 };

@@ -11,10 +11,14 @@ import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync, readFileSync, appendFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { networkInterfaces } from 'node:os';
+import { gzipSync } from 'node:zlib';
 
 const PORT = Number(process.argv[2] ?? 4300);
 const ROOT = resolve(process.argv[3] ?? 'dist');
 const OUT = process.env.QA_OUT; // a file to add each result to, a line of JSON each
+// gzipped as the live server does it (nginx: text, scripts, styles, 3D models and point clouds), so the bytes on the wire are the live site's
+const ZIPPED = new Set(['.html', '.js', '.css', '.json', '.svg', '.xml', '.txt', '.glb', '.bin']);
+const zipped = new Map();
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream', '.bands': 'application/octet-stream', '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml', '.wasm': 'application/wasm' };
 
 // What runs in the page.
@@ -89,7 +93,14 @@ createServer((req, res) => {
   const type = TYPES[extname(file)] ?? 'application/octet-stream';
   if (extname(file) === '.html') {
     const html = readFileSync(file, 'utf8');
-    return void res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }).end(url.searchParams.has('qa') ? html.replace('</body>', PROBE + '</body>') : html);
+    const page = Buffer.from(url.searchParams.has('qa') ? html.replace('</body>', PROBE + '</body>') : html);
+    const gz = /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
+    return void res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store', ...(gz ? { 'content-encoding': 'gzip' } : {}) }).end(gz ? gzipSync(page) : page);
+  }
+  if (ZIPPED.has(extname(file)) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
+    if (!zipped.has(file)) zipped.set(file, gzipSync(readFileSync(file)));
+    const body = zipped.get(file);
+    return void res.writeHead(200, { 'content-type': type, 'content-encoding': 'gzip', 'content-length': body.length, 'cache-control': 'max-age=600' }).end(body);
   }
   const size = statSync(file).size;
   const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? '');

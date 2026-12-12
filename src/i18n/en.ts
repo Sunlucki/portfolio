@@ -107,7 +107,7 @@ const en = {
     ],
   },
   projects: {
-    title: 'Web Projects',
+    title: 'Web Apps',
     caseStudy: 'Case study on request',
     demo: '{name}: product demo',
     sites: 'Sites',
@@ -143,13 +143,15 @@ const en = {
       chapters: ['Candidate', 'Sign-up', 'Documents', 'Contract', 'Car', 'Fleet', 'Driver app'],
     },
     wordpress: {
-      category: 'Client websites · WordPress & Elementor',
-      name: 'WordPress Websites',
+      category: 'Client websites · React, WordPress & Elementor',
+      name: 'Client Websites',
       description:
-        'Websites designed and built on WordPress for small businesses: a pâtisserie, a barbershop with online booking, a moving company in Canada, a medical school, a print shop, a hair salon, a streetwear brand and e-shops.',
+        'Websites designed and built for small businesses, on React and on WordPress: a barbering school with course sign-up and a student area, a cinnamon roll bakery, a pâtisserie, a barbershop with online booking, a moving company in Canada, a medical school, a print shop, a hair salon, a streetwear brand and e-shops.',
       alts: ['KREEM pâtisserie website on a laptop', 'Black Point barbershop website on a laptop', 'Lizard Moving website on a tablet'],
       // each site's frames, in order
       slides: {
+        ANTMIGHT: ['ANTMIGHT barbering school home page'],
+        'Słodko Mi': ['Słodko Mi cinnamon roll bakery home page'],
         'Lizard Moving': ['Lizard Moving mobile site demo', 'Lizard Moving website on a tablet', 'Lizard Moving home page'],
         'Magic Patron': ['Magic Patron mobile site demo', 'Magic Patron e-shop on a phone', 'Magic Patron home page', 'Magic Patron product page'],
         Alibia: ['Alibia mobile shop demo', 'Alibia e-shop on a laptop', 'Alibia home page', 'Alibia shop page'],
@@ -169,10 +171,19 @@ const en = {
   apps: {
     title: 'Mobile Apps',
     caption:
-      'Native SwiftUI apps beside the web platforms: clock-in by QR, GPS and NFC for staffing agencies, a driver app for a taxi fleet, and a private personal finance advisor.',
+      'Native SwiftUI apps beside the web platforms: one hub for the orders, CRM, mail and stock of several stores, a private personal finance advisor, the sales CRM in a pocket, clock-in by QR, GPS and NFC for staffing agencies, and a driver app for a taxi fleet.',
     drag: 'Drag the cards',
     previous: 'Previous app',
     next: 'Next app',
+    bizpulse: {
+      tagline: 'One hub for several stores: orders, CRM, mail and stock',
+      screens: [
+        { caption: 'Overview', alt: 'BizPulse overview: 30-day revenue of two stores with a chart by day, orders, average order and delivery statuses' },
+        { caption: 'Orders', alt: 'BizPulse orders from both stores with payment and packing statuses and a shipping error flag' },
+        { caption: 'CRM', alt: 'BizPulse CRM: customers of both stores with their orders, totals and last order date' },
+        { caption: 'Warehouse', alt: 'BizPulse warehouse: low-stock items with the pieces left and a barcode scanner' },
+      ],
+    },
     iapply: {
       tagline: 'Clock-in and shifts for staffing agencies',
       screens: [
@@ -194,10 +205,19 @@ const en = {
     cashflow: {
       tagline: 'A private personal finance advisor',
       screens: [
-        { caption: 'Overview', alt: 'CashFlow overview: monthly income, expenses and commitments, what is left over, and spending by category' },
-        { caption: 'Debt payoff plan', alt: 'CashFlow debt payoff plan: debts with snowball and avalanche strategies and the debt-free date' },
-        { caption: 'Spending by category', alt: 'CashFlow spending by category: a donut chart with each category’s share' },
-        { caption: 'Debt and savings', alt: 'CashFlow debt and savings status with a savings goal ring and an AI insight card' },
+        { caption: 'Overview', alt: 'CashFlow overview: a ring of the month’s spending by category, with income, allocated and unallocated money' },
+        { caption: 'Budget', alt: 'CashFlow budget: total monthly spending, money set aside for goals and debts, and monthly categories with their limits' },
+        { caption: 'Goals and debts', alt: 'CashFlow goals and debts: an emergency fund and a holiday goal with progress and monthly contributions' },
+        { caption: 'Timelines', alt: 'CashFlow timelines: a month calendar of income, expenses, goals and debts, with the next payment' },
+      ],
+    },
+    simbia: {
+      tagline: 'The sales CRM in your pocket',
+      screens: [
+        { caption: 'Dashboard', alt: 'SIMBIA CRM dashboard: leads, hot leads, conversion, pipeline value and today’s contacts with their scores' },
+        { caption: 'Priorities', alt: 'SIMBIA CRM priorities: who to call now, each lead with its score, next step and a call button' },
+        { caption: 'Leads', alt: 'SIMBIA CRM leads with stage filters, scores and deal values' },
+        { caption: 'Kanban', alt: 'SIMBIA CRM kanban: deals by stage' },
       ],
     },
   },
