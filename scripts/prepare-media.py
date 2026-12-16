@@ -2,7 +2,7 @@
 """Builds optimized media for the portfolio from Bogdan's local sources.
 
 Outputs into ../public:
-  hero/d/NNN.webp (1920w) and hero/m/NNN.webp (1280w)  — scroll-scrubbed hero frames
+  hero/d/NNN.webp (1920w) and hero/m/NNN.webp (720 px square, the middle of the frame: all a narrow upright screen shows)  — scroll-scrubbed hero frames
   hero/fg-d/NNN.webp, hero/fg-m/NNN.webp                — first FG_FRAMES frames with the background removed
                                                           (Apple Vision, scripts/cutout.swift) so the headline can sit behind the subject
   work/<name>.webp  (1600w)                             — project card images
@@ -31,6 +31,7 @@ ART = os.environ.get("ARTIMG", "")  # extracted artifact screenshots (scratchpad
 TAXI = os.path.join(HOME, "Developer", "TAXI-BOSS", "showcase", "screenshots")
 ICONS = os.path.join(HOME, "Desktop", "Проэкты", "SUNLUCKI", "ASSETS CV")
 VIDEO = os.path.join(KB, "LANDING HERO COVER Scroll Video.mp4")
+MOBILE = dict(box=(0.21875, 0, 0.78125, 1), width=720)  # the middle 1080 px of the 1920: a phone held upright never shows the rest
 FG_FRAMES = 25  # cutouts cover the part of the scroll where the headline is still visible
 
 assert features.check("webp"), "Pillow without WebP support"
@@ -79,7 +80,7 @@ def hero_frames():
         total = {"d": 0, "m": 0}
         for i, f in enumerate(frames):
             total["d"] += to_webp(f, out("hero", "d", f"{i:03d}.webp"), width=1920, q=70)
-            total["m"] += to_webp(f, out("hero", "m", f"{i:03d}.webp"), width=1280, q=70)
+            total["m"] += to_webp(f, out("hero", "m", f"{i:03d}.webp"), q=70, **MOBILE)
         print(f"hero: {len(frames)} frames, d={total['d']/1e6:.1f}MB m={total['m']/1e6:.1f}MB")
 
         cut = os.path.join(tmp, "cut")
@@ -98,7 +99,7 @@ def hero_frames():
             f = os.path.join(cut, f"{i:03d}-full.png")
             Image.merge("RGBA", (*frame.split(), ImageChops.lighter(person, chair))).save(f)
             fg["d"] += to_webp(f, out("hero", "fg-d", f"{i:03d}.webp"), width=1920, q=80)
-            fg["m"] += to_webp(f, out("hero", "fg-m", f"{i:03d}.webp"), width=1280, q=80)
+            fg["m"] += to_webp(f, out("hero", "fg-m", f"{i:03d}.webp"), q=80, **MOBILE)
         print(f"hero cutouts: {FG_FRAMES} frames, d={fg['d']/1e6:.1f}MB m={fg['m']/1e6:.1f}MB")
         return len(frames)
 

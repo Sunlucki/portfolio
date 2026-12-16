@@ -14,7 +14,7 @@ import { afterLoad } from '../afterLoad';
 import { createHeroVeil } from './heroVeil';
 
 type Layer = 'bg' | 'fg';
-const FRAMES_VERSION = 2; // bump when the frames are regenerated: nginx caches /hero/ for 30 days
+const FRAMES_VERSION = 3; // bump when the frames are regenerated: nginx caches /hero/ for 30 days
 // Per pair of frames: the camera's zoom s about the normalised point (cx, cy) — scripts/estimate-motion.py.
 const HERO_MOTION = heroMotion as Array<[number, number, number]>;
 const frameSrc = (layer: Layer, mobile: boolean, i: number) =>
@@ -91,7 +91,9 @@ export function HeroSection() {
     const hintDot = hintDotRef.current;
     if (!section || !slats || !bgCanvas || !fgCanvas || !bg || !fg || !heading || !tilt || !copy || !shade || !blackout || !hintEl || !hintDot) return;
 
-    const mobile = window.matchMedia('(max-width: 767px)').matches; // lighter 1280 px frame set
+    // Lighter frame set: the middle 720 px square of the frame, all a narrow upright screen ever shows (the same
+    // query as the preload in index.html). A narrow screen on its side takes the full frames.
+    const mobile = window.matchMedia('(max-width: 767px) and (max-aspect-ratio: 4/5)').matches;
     const phone = window.matchMedia('(max-width: 639px)').matches; // two-line headline → loosened framing
     // The frames as files, the ones round the playhead decoded to bitmaps ahead, off the main thread (`want`, below).
     // In Safari (and every browser on an iPhone) they are images instead, drawn as they are, the next few asked to be
@@ -223,10 +225,10 @@ export function HeroSection() {
     };
 
     const resize = () => {
-      // No sharper than the frames themselves (1920 or 1280 px wide, 16:9, drawn to cover): beyond that
+      // No sharper than the frames themselves (1920 by 1080, or 720 square, drawn to cover): beyond that
       // the canvas only adds pixels to fill. On a phone that is a quarter of the pixels at 2x.
-      const frameW = mobile ? 1280 : 1920;
-      const native = 1 / Math.max(bgCanvas.clientWidth / frameW, bgCanvas.clientHeight / ((frameW * 9) / 16));
+      const [frameW, frameH] = mobile ? [720, 720] : [1920, 1080];
+      const native = 1 / Math.max(bgCanvas.clientWidth / frameW, bgCanvas.clientHeight / frameH);
       const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, native));
       bgCanvas.width = Math.round(bgCanvas.clientWidth * dpr);
       bgCanvas.height = Math.round(bgCanvas.clientHeight * dpr);
